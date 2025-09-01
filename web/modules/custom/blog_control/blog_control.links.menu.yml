@@ -1,0 +1,5 @@
+entity.award_movies.overview:
+  title: Blog API
+  parent: system.admin_config
+  description: 'Setting the Blog api.'
+  route_name: blog_control.settings

@@ -1,0 +1,5 @@
+name: 'Blog Control'
+type: module
+description: 'This is the custom module for controll the features of blogs.'
+package: Custom
+core_version_requirement: ^10 || ^11
