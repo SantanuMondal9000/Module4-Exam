@@ -1,0 +1,104 @@
+<?php
+
+/**
+ * @file
+ * This will controll the event webform.
+ */
+
+use Drupal\webform\WebformSubmissionInterface;
+use Drupal\user\Entity\User;
+use Drupal\node\Entity\Node;
+
+/**
+ * Implements this hook for mail transfer when the form will be insert.
+ */
+function blog_control_webform_submission_insert(WebformSubmissionInterface $submission) {
+  // $data = $submission->getData();
+  if ($submission->getWebform()->id() !== 'become_an_author') {
+    return;
+  }
+
+  // Get submitted values.
+  $data = $submission->getData();
+  $full_name = $data['full_name'] ?? '';
+  $email = $data['email'] ?? '';
+  $password = $data['password'] ?? '';
+  $blogger_type = $data['blogger_guest_blogger'] ?? '';
+
+  // // Create blocked user.
+  $user = User::create();
+  $user->setPassword($password);
+  $user->enforceIsNew();
+  $user->setEmail($email);
+  $user->setUsername($full_name);
+  $user->block();
+  if (isset($role_map[$blogger_type])) {
+    $user->addRole($role_map[$blogger_type]);
+  }
+
+  $user->save();
+  //Send Thank You mail to user.
+  if (!empty($data['email'])) {
+    $to = $data['email'];
+    $mailManager = \Drupal::service('plugin.manager.mail');
+    $module = 'blog_control';
+    $key = 'thank_you';
+    $params['subject'] = 'Thank you for your submission';
+    $params['message'] = 'We have received your submission. Thank you!';
+    $langcode = \Drupal::currentUser()->getPreferredLangcode();
+    $mailManager->mail($module, $key, $to, $langcode, $params, NULL, TRUE);
+  }
+
+  // Send Admin notification mail.
+  $site_mail = \Drupal::config('system.site')->get('mail');
+  if ($site_mail) {
+    $mailManager = \Drupal::service('plugin.manager.mail');
+    $module = 'blog_control';
+    $key = 'admin_notification';
+    $params['subject'] = 'New submission received';
+    $params['message'] = 'A new user to join us.';
+    $langcode = \Drupal::languageManager()->getDefaultLanguage()->getId();
+    $mailManager->mail($module, $key, $site_mail, $langcode, $params, NULL, TRUE);
+  }
+}
+
+/**
+ * Implements this hook for sent the mail.
+ */
+function blog_control_mail($key, &$message, $params) {
+  switch ($key) {
+    case 'thank_you':
+    case 'admin_notification':
+      $message['subject'] = $params['subject'];
+      $message['body'][] = $params['message'];
+      break;
+
+    case 'event_reminder':
+      $message['subject'] = $params['subject'];
+      $message['body'][] = $params['message'];
+      break;
+  }
+}
+
+/**
+ * Implements hook_cron().
+ */
+function blog_control_cron() {
+  $date_limit = strtotime('-1 year');
+
+  // Get all blogs older than 1 year by Guest Blogger.
+  $nids = \Drupal::entityQuery('node')
+    ->condition('type', 'blog')
+    ->condition('uid.entity.roles', 'guest_blogger')
+    ->condition('field_publish_date', $date_limit, '<')
+    ->accessCheck(TRUE)
+    ->execute();
+
+  if (!empty($nids)) {
+    $nodes = Node::loadMultiple($nids);
+    foreach ($nodes as $node) {
+      $node->delete();
+    }
+    \Drupal::logger('delete_old_blogs')->notice('Deleted @count old blogs.', ['@count' => count($nids)]);
+  }
+}

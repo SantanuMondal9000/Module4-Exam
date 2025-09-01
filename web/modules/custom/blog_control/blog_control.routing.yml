@@ -1,0 +1,33 @@
+blog_api.blogs:
+  path: '/api/blogs'
+  defaults:
+    _controller: '\Drupal\blog_control\Controller\BlogApiController::listBlogs'
+    _title: 'Blog API'
+  requirements:
+    _permission: 'access content'
+
+blog_control.settings:
+  path: '/admin/config/blog-api'
+  defaults:
+    _form: '\Drupal\blog_control\Form\BlogApiSettingsForm'
+    _title: 'Blog API Settings'
+  requirements:
+    _permission: 'administer site configuration'
+
+blog_control.active_author:
+  path: '/remove-block-user/{uid}'
+  defaults:
+    _controller: '\Drupal\blog_control\Controller\ActivateUserController::activateUser'
+    _title: 'Activate Author'
+  requirements:
+    _permission: 'access content'
+    uid: \d+
+
+blog_control.like_blog:
+  path: '/blog-like'
+  defaults:
+    _controller: '\Drupal\blog_control\Controller\LikeController::likeBlog'
+  requirements:
+    _access: 'TRUE'
+  options:
+    _format: 'json'
