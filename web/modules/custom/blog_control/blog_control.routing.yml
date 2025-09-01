@@ -22,3 +22,12 @@ blog_control.active_author:
   requirements:
     _permission: 'access content'
     uid: \d+
+
+blog_control.like_blog:
+  path: '/blog-like'
+  defaults:
+    _controller: '\Drupal\blog_control\Controller\LikeController::likeBlog'
+  requirements:
+    _access: 'TRUE'
+  options:
+    _format: 'json'

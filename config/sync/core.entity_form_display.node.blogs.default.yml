@@ -4,9 +4,12 @@ status: true
 dependencies:
   config:
     - field.field.node.blogs.body
+    - field.field.node.blogs.field_blog_like
     - field.field.node.blogs.field_blog_tags
+    - field.field.node.blogs.field_publish_date
     - node.type.blogs
   module:
+    - datetime
     - path
     - text
 id: node.blogs.default
@@ -39,6 +42,12 @@ content:
       match_limit: 10
       size: 60
       placeholder: ''
+    third_party_settings: {  }
+  field_publish_date:
+    type: datetime_default
+    weight: 26
+    region: content
+    settings: {  }
     third_party_settings: {  }
   path:
     type: path
@@ -85,4 +94,5 @@ content:
       size: 60
       placeholder: ''
     third_party_settings: {  }
-hidden: {  }
+hidden:
+  field_blog_like: true

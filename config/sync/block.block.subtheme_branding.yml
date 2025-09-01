@@ -1,6 +1,6 @@
 uuid: c96c61ca-8cba-4d74-a184-025296577138
 langcode: en
-status: true
+status: false
 dependencies:
   module:
     - system
@@ -11,7 +11,7 @@ _core:
 id: subtheme_branding
 theme: subtheme
 region: header
-weight: -6
+weight: -4
 provider: null
 plugin: system_branding_block
 settings:

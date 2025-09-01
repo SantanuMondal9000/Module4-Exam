@@ -5,7 +5,9 @@ dependencies:
   config:
     - core.entity_view_mode.node.teaser
     - field.field.node.blogs.body
+    - field.field.node.blogs.field_blog_like
     - field.field.node.blogs.field_blog_tags
+    - field.field.node.blogs.field_publish_date
     - node.type.blogs
   module:
     - text
@@ -29,4 +31,6 @@ content:
     weight: 100
     region: content
 hidden:
+  field_blog_like: true
   field_blog_tags: true
+  field_publish_date: true

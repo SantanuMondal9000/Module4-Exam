@@ -4,10 +4,13 @@ status: true
 dependencies:
   config:
     - field.field.node.blogs.body
+    - field.field.node.blogs.field_blog_like
     - field.field.node.blogs.field_blog_tags
+    - field.field.node.blogs.field_publish_date
     - node.type.blogs
   module:
-    - readmore
+    - datetime
+    - text
     - user
 id: node.blogs.default
 targetEntityType: node
@@ -15,17 +18,20 @@ bundle: blogs
 mode: default
 content:
   body:
-    type: readmore
+    type: text_default
     label: hidden
-    settings:
-      trim_length: 50
-      trim_on_break: true
-      show_readmore: true
-      show_readless: true
-      ellipsis: true
-      wordsafe: false
+    settings: {  }
     third_party_settings: {  }
     weight: 101
+    region: content
+  field_blog_like:
+    type: number_integer
+    label: above
+    settings:
+      thousand_separator: ''
+      prefix_suffix: true
+    third_party_settings: {  }
+    weight: 103
     region: content
   field_blog_tags:
     type: entity_reference_label
@@ -34,6 +40,15 @@ content:
       link: true
     third_party_settings: {  }
     weight: 102
+    region: content
+  field_publish_date:
+    type: datetime_default
+    label: above
+    settings:
+      timezone_override: ''
+      format_type: medium
+    third_party_settings: {  }
+    weight: 104
     region: content
   links:
     settings: {  }

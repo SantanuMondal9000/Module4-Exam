@@ -1,0 +1,23 @@
+uuid: 654ba8ac-6a6a-489c-970a-9b88dfaf9a82
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_blog_like
+    - node.type.blogs
+id: node.blogs.field_blog_like
+field_name: field_blog_like
+entity_type: node
+bundle: blogs
+label: 'Blog Like'
+description: ''
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings:
+  min: null
+  max: null
+  prefix: ''
+  suffix: ''
+field_type: integer

@@ -7,6 +7,7 @@
 
 use Drupal\webform\WebformSubmissionInterface;
 use Drupal\user\Entity\User;
+use Drupal\node\Entity\Node;
 
 /**
  * Implements this hook for mail transfer when the form will be insert.
@@ -16,7 +17,6 @@ function blog_control_webform_submission_insert(WebformSubmissionInterface $subm
   if ($submission->getWebform()->id() !== 'become_an_author') {
     return;
   }
-
 
   // Get submitted values.
   $data = $submission->getData();
@@ -77,5 +77,28 @@ function blog_control_mail($key, &$message, $params) {
       $message['subject'] = $params['subject'];
       $message['body'][] = $params['message'];
       break;
+  }
+}
+
+/**
+ * Implements hook_cron().
+ */
+function blog_control_cron() {
+  $date_limit = strtotime('-1 year');
+
+  // Get all blogs older than 1 year by Guest Blogger.
+  $nids = \Drupal::entityQuery('node')
+    ->condition('type', 'blog')
+    ->condition('uid.entity.roles', 'guest_blogger')
+    ->condition('field_publish_date', $date_limit, '<')
+    ->accessCheck(TRUE)
+    ->execute();
+
+  if (!empty($nids)) {
+    $nodes = Node::loadMultiple($nids);
+    foreach ($nodes as $node) {
+      $node->delete();
+    }
+    \Drupal::logger('delete_old_blogs')->notice('Deleted @count old blogs.', ['@count' => count($nids)]);
   }
 }
